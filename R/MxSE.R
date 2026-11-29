@@ -100,6 +100,8 @@
 mxSE <- function(x, model, details=FALSE, cov, forceName=FALSE, silent=FALSE, ...,
 		 defvar.row=as.integer(NA), data='data'){
   warnModelCreatedByOldVersion(model)
+	freeparams <- omxGetParameters(model)
+	paramnames <- names(freeparams)
 	if(length(model@output) > 0 && missing(cov)){
 		ParamsCov <- try(vcov(model))
 		if(is(ParamsCov,"try-error")){
@@ -116,10 +118,10 @@ mxSE <- function(x, model, details=FALSE, cov, forceName=FALSE, silent=FALSE, ..
 	} else {
 		ParamsCov <- cov
 		if(is.null(dimnames(ParamsCov))){
-			if(length(paramnames) == nrow(ParamsCov)){
+			if(length(paramnames) == nrow(ParamsCov) && length(paramnames) == ncol(ParamsCov)){
 				dimnames(ParamsCov) <- list(paramnames, paramnames)
 			}else{
-				stop(paste0("dimnames of user-supplied parameter covariance matrix are null\nand the number of rows (",  nrow(ParamsCov), ") do not match the number of free parameters (", length(paramnames), ")."))
+				stop(paste0("dimnames of user-supplied parameter covariance matrix are null\nand its dimensions (", nrow(ParamsCov), " x ", ncol(ParamsCov), ") do not match the number of free parameters (", length(paramnames), ")."))
 			}
 		}
 	}
@@ -151,8 +153,6 @@ mxSE <- function(x, model, details=FALSE, cov, forceName=FALSE, silent=FALSE, ..
 	}
 	
 	# Get current algebra/matrix values:
-	freeparams <- omxGetParameters(model)
-	paramnames <- names(freeparams)
 	zoutMat <- try(mxEvalByName(x, model, compute=TRUE),silent=silent)
 	if(is(zoutMat, "try-error")) {
 		stop(paste0("Couldn't evaluate expression ", omxQuotes(xorig), ". Might help to check if it works in mxEval.\n",
@@ -161,10 +161,16 @@ mxSE <- function(x, model, details=FALSE, cov, forceName=FALSE, silent=FALSE, ..
 		"Also, you don't need to refer to values: so top.a_cp[1,1] NOT top.a_cp.values[1,1]"))
 	}
 	
-	covParam <- ParamsCov
 	jModel <- mxModel(model, mxComputeJacobian(of=x, defvar.row=defvar.row, data=data))
 	jModel <- mxRun(jModel, silent=TRUE)
 	jacTrans <- jModel$compute$output$jacobian
+	jacNames <- names(jModel$output$estimate)
+	covParam <- ParamsCov
+	if (!is.null(rownames(covParam)) && !is.null(colnames(covParam)) &&
+	    length(jacNames) == nrow(covParam) && length(jacNames) == ncol(covParam) &&
+	    setequal(rownames(covParam), jacNames) && setequal(colnames(covParam), jacNames)) {
+		covParam <- covParam[jacNames, jacNames, drop=FALSE]
+	}
 	covSparam <- jacTrans %*% covParam %*% t(jacTrans)
 	# dimnames(covSparam) <- list(rownames(zoutMat), colnames(zoutMat))
 	if(any(diag(covSparam) < 0) || any(is.na(diag(covSparam)))){
