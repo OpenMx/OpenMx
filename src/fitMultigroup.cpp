@@ -51,10 +51,10 @@ void FitMultigroup::compute2(int want, FitContext *fc)
 	#endif
 	if (inParallel && verbose) {
 		mxLog("FitMultigroup::compute2 %p (%s): threadId=%d, fits.size()=%d, currentState=%p, want=%d",
-			mg, fitMatrix->name(), threadId, (int)mg->fits.size(), fitMatrix->currentState, want);
+			(void*)mg, fitMatrix->name(), threadId, (int)mg->fits.size(), (void*)fitMatrix->currentState, want);
 		for (size_t ex=0; ex < mg->fits.size(); ex++) {
 			mxLog("  fit[%d]=%p (%s) currentState=%p, value=%f",
-				(int)ex, mg->fits[ex], mg->fits[ex]->name(), mg->fits[ex]->currentState, mg->fits[ex]->data[0]);
+				(int)ex, (void*)mg->fits[ex], mg->fits[ex]->name(), (void*)mg->fits[ex]->currentState, mg->fits[ex]->data[0]);
 		}
 	}
 
@@ -147,7 +147,7 @@ void FitMultigroup::init()
 
 	if(OMX_DEBUG){
 		mxLog("FitMultigroup::init %p (%s): fits.size()=%d, currentState=%p",
-			mg, oo->matrix->name(), (int)mg->fits.size(), oo->matrix->currentState);
+			(void*)mg, oo->matrix->name(), (int)mg->fits.size(), (void*)oo->matrix->currentState);
 	}
 
 	if (mg->fits.size()) return; // hack to prevent double initialization, remove TOOD
