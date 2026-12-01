@@ -1365,7 +1365,7 @@ void CIobjective::checkSolution(FitContext *fc)
 
 	Diagnostic d = getDiag();
 	if(OMX_DEBUG){
-		mxLog("CIobjective::checkSolution %p (%s) calling getDiag: returned %d", this, CI->name.c_str(), (int)d);
+		mxLog("CIobjective::checkSolution %p (%s) calling getDiag: returned %d", (void*)this, CI->name.c_str(), (int)d);
 	}
 	if (d != DIAG_SUCCESS) {
 		fc->setInform(INFORM_NONLINEAR_CONSTRAINTS_INFEASIBLE);

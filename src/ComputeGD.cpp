@@ -799,7 +799,7 @@ struct regularCIobj : CIobjective {
 		}
 		if(OMX_DEBUG){
 			mxLog("regularCIobj::getDiag %p (%s): diff=%f, targetFit=%f, diag=%d",
-				this, CI->name.c_str(), diff, targetFit, (int)diag);
+				(void*)this, CI->name.c_str(), diff, targetFit, (int)diag);
 		}
 		return diag;
 	}
