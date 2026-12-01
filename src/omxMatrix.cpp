@@ -1049,7 +1049,7 @@ void MoorePenroseInverseSq(Eigen::Ref<Eigen::MatrixXd> mat)
 
 void MoorePenroseInverse(Eigen::Ref<Eigen::MatrixXd> in, Eigen::Ref<Eigen::MatrixXd> out)
 {
-	Eigen::BDCSVD<Eigen::MatrixXd> svd(in, Eigen::ComputeFullV | Eigen::ComputeThinU);
+	Eigen::BDCSVD<Eigen::MatrixXd, Eigen::ComputeFullV | Eigen::ComputeThinU> svd(in);
 	Eigen::VectorXd sv = svd.singularValues();
 	for (int v1=0; v1 < sv.size(); ++v1) {
 		if (sv[v1] > 1e-6) sv[v1] = 1.0/sv[v1];
