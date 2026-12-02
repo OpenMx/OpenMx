@@ -35,3 +35,35 @@ omxCheckWarning(mxSE("X", m1), message=NA)
 # Confint with 1 or more parameters in the model
 expect_message(omxCheckCloseEnough(confint(m1), c(.111,1.688), 1e-3),
                "Wald type confidence")
+
+test_that("mxSE handles user-supplied unnamed and reordered cov matrices", {
+	data(demoOneFactor)
+	manifests <- names(demoOneFactor)
+	m2 <- mxModel("OneFactorSE", type="RAM",
+		manifestVars = manifests, latentVars = "G",
+		mxPath(from="G", to=manifests, labels=paste0("lambda", 1:5)),
+		mxPath(from=manifests, arrows=2, labels=paste0("e", 1:5)),
+		mxPath(from="G", arrows=2, free=FALSE, values=1),
+		mxData(cov(demoOneFactor), type="cov", numObs=500)
+	)
+	m2 <- mxRun(m2, silent=TRUE)
+	V <- vcov(m2)
+	se_ref <- mxSE(lambda1^2, m2, silent=TRUE)
+
+	# Unnamed cov with matching dimensions works (multi-param and 1-param)
+	omxCheckCloseEnough(mxSE(lambda1^2, m2, cov=unname(V), silent=TRUE), se_ref, 1e-10)
+	omxCheckCloseEnough(mxSE(X, m1, cov=unname(vcov(m1)), silent=TRUE), mxSE(X, m1, silent=TRUE), 1e-10)
+
+	# Unnamed cov with wrong dimensions reports dimension mismatch
+	expect_error(
+		mxSE(lambda1^2, m2, cov=unname(V)[1:2, 1:2], silent=TRUE),
+		"do not match the number of free parameters"
+	)
+
+	# Named cov in a different parameter order matches vcov(m2)
+	perm <- rev(rownames(V))
+	V_perm <- V[perm, perm]
+	omxCheckCloseEnough(mxSE(lambda1^2, m2, cov=V_perm, silent=TRUE), se_ref, 1e-10)
+	omxCheckCloseEnough(mxSE(lambda1^2, m2, cov=V_perm, details=TRUE, silent=TRUE)$Cov,
+	                    mxSE(lambda1^2, m2, details=TRUE, silent=TRUE)$Cov, 1e-10)
+})
