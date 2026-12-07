@@ -104,8 +104,11 @@ imxCheckVariables <- function(flatModel, namespace) {
 	retval$bounds <- list()
 	if(length(flatModel@matrices) > 0) {
 		startVals <- list()
-		freeVars <- list()
-		fixedVars <- list()
+		# Hash environments, not vectors: per-cell %in%/union() over these
+		# sets is O(labels) with full copies (12s+ on label-dense RAMs).
+		# freeVars/fixedVars never leave this function (see retval below).
+		freeVars <- new.env(hash = TRUE, parent = emptyenv())
+		fixedVars <- new.env(hash = TRUE, parent = emptyenv())
 		bounds <- list()
 		varlocations <- list()
 		for(i in 1:length(flatModel@matrices)) {
@@ -145,6 +148,7 @@ checkVariablesHelper <- function(matrix, startVals, freeVars,
 	if(length(labels) > 0) {
 		for(i in 1:length(labels)) {
 			label <- labels[[i]]
+		key <- paste0("\r", label)
 			isFree <- free[[i]]
 			value <- values[[i]]
 			lbound <- lbounds[[i]]
@@ -186,11 +190,11 @@ checkVariablesHelper <- function(matrix, startVals, freeVars,
 						"has been assigned to a free parameter",
 						"in matrix", omxQuotes(simplifyName(matrix@name, modelname)),
 						"at row", row, "and column", col), call. = FALSE)
-				} else if (label %in% fixedVars) {
+				} else if (exists(key, envir = fixedVars, inherits = FALSE)) {
 					stop(paste("The label", omxQuotes(label),
 						"has been assigned to a free parameter",
 						"and a fixed value!"), call. = FALSE)
-				} else if (label %in% freeVars && !is.na(value) && length(startVals[[label]]) &&
+				} else if (exists(key, envir = freeVars, inherits = FALSE) && !is.na(value) && length(startVals[[label]]) &&
 					   startVals[[label]] != value) {
 					loc <- varlocations[[label]]
 					stop(paste("The free parameter", omxQuotes(label),
@@ -205,7 +209,7 @@ checkVariablesHelper <- function(matrix, startVals, freeVars,
 						rowColToString(loc[[2]], loc[[3]]), 
 						"If you want to randomly select one of these values, call",
 						"model <- omxAssignFirstParameters(model) before running again."), call. = FALSE)
-				} else if (label %in% freeVars && 
+				} else if (exists(key, envir = freeVars, inherits = FALSE) &&
 								!identicalNA(lbound, bounds[[label]][[1]])) {
 					loc <- varlocations[[label]]
 					stop(paste("The free parameter", omxQuotes(label),
@@ -220,7 +224,7 @@ checkVariablesHelper <- function(matrix, startVals, freeVars,
 						rowColToString(loc[[2]], loc[[3]]),
 						"If you want to randomly select one of these lbounds, call",
 						"model <- omxAssignFirstParameters(model) before running again."), call. = FALSE)
-				} else if (label %in% freeVars && 
+				} else if (exists(key, envir = freeVars, inherits = FALSE) &&
 								!identicalNA(ubound, bounds[[label]][[2]])) {
 					loc <- varlocations[[label]]
 					stop(paste("The free parameter", omxQuotes(label),
@@ -237,16 +241,16 @@ checkVariablesHelper <- function(matrix, startVals, freeVars,
 						"model <- omxAssignFirstParameters(model) before running again."), call. = FALSE)
 				} else {
 					if (!is.na(value)) startVals[[label]] <- value
-					freeVars <- union(freeVars, label)
+					assign(key, TRUE, envir = freeVars)
 					bounds[[label]] <- c(lbound, ubound)
 				}
 			} else {
 				if (hasSquareBrackets(label)) {
-				} else if (label %in% freeVars) {
+				} else if (exists(key, envir = freeVars, inherits = FALSE)) {
 					stop(paste("The label", omxQuotes(label),
 						"has been assigned to a fixed value",
 						"and a free parameter!"), call. = FALSE)
-				} else if (label %in% fixedVars && !is.na(value) && length(startVals[[label]]) &&
+				} else if (exists(key, envir = fixedVars, inherits = FALSE) && !is.na(value) && length(startVals[[label]]) &&
 					   startVals[[label]] != value) {
 					loc <- varlocations[[label]]
 					stop(paste("The fixed variable", omxQuotes(label),
@@ -264,7 +268,7 @@ checkVariablesHelper <- function(matrix, startVals, freeVars,
 						"before running again."), call. = FALSE)
 				} else {
 					if (!is.na(value)) startVals[[label]] <- value
-					fixedVars <- union(fixedVars, label)
+					assign(key, TRUE, envir = fixedVars)
 				}
 			}
 			if(is.null(varlocations[[label]])) {
