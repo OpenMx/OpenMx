@@ -2851,3 +2851,25 @@ detectNPSOLInComputeObject <- function(x){
 	}
 	return(out)
 }
+
+omxEvalFit <- function(model, options = list(), return = c("model", "value")) {
+	return = match.arg(return)
+	if (!is.list(options) || (length(options) && (is.null(names(options)) || any(!nzchar(names(options)))))) {
+		stop("omxEvalFit 'options' must be a named list of mxOption key/value pairs")
+	}
+	known = names(getOption("mxOptions"))
+	bad = setdiff(names(options), known)
+	if (length(known) && length(bad)) {
+		stop("Unknown option(s) for omxEvalFit: ", paste(bad, collapse=", "), ". See ?mxOption for valid option names.")
+	}
+	model = mxModel(model, mxComputeOnce('fitfunction', 'fit'))
+	for (nm in names(options)) {
+		model = mxOption(model, nm, options[[nm]])
+	}
+	out = mxRun(model, silent = TRUE)
+	if (return == "value") {
+		out$output$fit
+	} else {
+		out
+	}
+}
