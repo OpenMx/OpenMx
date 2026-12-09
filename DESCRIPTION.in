@@ -187,6 +187,8 @@ Collate:
     'MxMMI.R'
     'omxReadGRMBin.R'
     'MxPredict.R'
+    'MxPredictRAM.R'
+    'MxPredictRAMMoments.R'
     'zzz.R'
 RdMacros:
     lifecycle
