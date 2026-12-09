@@ -81,6 +81,8 @@ The \sQuote{arrows} argument specifies the type of paths created. A value of 1 i
 
 The \sQuote{values} is a numeric vectors containing the starting values of the created paths. \sQuote{values} gives a starting value for estimation. The \sQuote{labels} argument specifies the names of the resulting \link[=MxPath-class]{MxPath} object.  The \sQuote{lbound} and \sQuote{ubound} arguments specify lower and upper bounds for the created paths.
 
+When a two-headed path is added where a one-headed path already exists (or vice versa), the global \R option \code{mxPathOverwrite} governs the outcome: \code{"warn"} (the default) warns and clears the pre-existing path, \code{"error"} aborts model construction with the same message, and \code{"allow"} keeps both paths silently. For example, \code{options(mxPathOverwrite = "error")} makes accidental overwrites fail loudly. Unknown values are an error.
+
 }
 
 \value{

@@ -195,7 +195,7 @@ The OpenMx User's guide can be found at \url{https://openmx.ssri.psu.edu/documen
 \seealso{
 See \code{\link{mxModel}()}, as almost all uses of \code{mxOption()} are via an mxModel whose options are set or cleared.  See \code{\link{mxComputeGradientDescent}()} for details on how different optimizers are affected by different options. See \link{as.statusCode} for information about the \code{Status OK} option.
 
-The OpenMx frontend is affected by five global \R \link[base:options]{options}.  For option "mxDefaultType", see \code{\link[=mxModel]{mxModel}()}.  For options "mxByrow" and "mxCondenseMatrixSlots", see \code{\link[=mxMatrix]{mxMatrix}()}.  Option "evalMxObjectAlgebraEnv" governs the behavior of two internal OpenMx functions--\code{evaluateMxObject()} and \code{evaluateAlgebraWithContext()}--and is primarily of interest to third-party package developers.  Option "swift.initialexpr" is for developer use when testing OpenMx on a computing cluster.
+The OpenMx frontend is affected by six global \R \link[base:options]{options}.  For option "mxDefaultType", see \code{\link[=mxModel]{mxModel}()}.  For options "mxByrow" and "mxCondenseMatrixSlots", see \code{\link[=mxMatrix]{mxMatrix}()}.  Option "evalMxObjectAlgebraEnv" governs the behavior of two internal OpenMx functions--\code{evaluateMxObject()} and \code{evaluateAlgebraWithContext()}--and is primarily of interest to third-party package developers.  Option "swift.initialexpr" is for developer use when testing OpenMx on a computing cluster. For option "mxPathOverwrite", see \code{\link[=mxPath]{mxPath}()}.
 }
 
 
