@@ -491,6 +491,10 @@ removeAllPathsRAM <- function(model, paths) {
 
 
 insertPathRAM <- function(path, model) {
+	overwriteMode <- getOption("mxPathOverwrite", default = "warn")
+	if (length(overwriteMode) != 1 || !overwriteMode %in% c("warn", "error", "allow")) {
+		stop("Unknown mxPathOverwrite option ", omxQuotes(overwriteMode), "; valid values are warn, error, allow")
+	}
 	allfrom <- path@from
 	allto <- path@to
 	allarrows <- path@arrows
@@ -690,14 +694,20 @@ insertPathRAM <- function(path, model) {
 					"Be advised, this overwriting behavior may change in the future, so do not write scripts that rely upon it!",
 					sep=""
 				)
-				warning(msg)
+				if (overwriteMode == "error") {
+					stop(msg)
+				} else if (overwriteMode == "warn") {
+					warning(msg)
+				}
 			}
-			S_values[to, from] <- 0
-			S_labels[to, from] <- as.character(NA)
-			S_free[to, from] <- FALSE
-			S_values[from, to] <- 0
-			S_labels[from, to] <- as.character(NA)
-			S_free[from, to] <- FALSE
+			if (overwriteMode != "allow") {
+				S_values[to, from] <- 0
+				S_labels[to, from] <- as.character(NA)
+				S_free[to, from] <- FALSE
+				S_values[from, to] <- 0
+				S_labels[from, to] <- as.character(NA)
+				S_free[from, to] <- FALSE
+			}
 		} else if (arrows == 2) {
 			S_free[to, from] <- nextfree
 			S_values[to, from] <- nextvalue
@@ -718,11 +728,17 @@ insertPathRAM <- function(path, model) {
 					"Be advised, this overwriting behavior may change in the future, so do not write scripts that rely upon it!",
 					sep=""
 				)
-				warning(msg)
+				if (overwriteMode == "error") {
+					stop(msg)
+				} else if (overwriteMode == "warn") {
+					warning(msg)
+				}
 			}
-			A_values[to, from] <- 0
-			A_labels[to, from] <- as.character(NA)
-			A_free[to, from] <- FALSE
+			if (overwriteMode != "allow") {
+				A_values[to, from] <- 0
+				A_labels[to, from] <- as.character(NA)
+				A_free[to, from] <- FALSE
+			}
 			if(A_values[from, to]!=0 || !is.na(A_labels[from, to]) || A_free[from, to]){
 				msg <- paste(
 					"Looks like there is a pre-existing one-headed path from ",omxQuotes(to)," to ",omxQuotes(from),".\n",
@@ -732,11 +748,17 @@ insertPathRAM <- function(path, model) {
 					"Be advised, this overwriting behavior may change in the future, so do not write scripts that rely upon it!",
 					sep=""
 				)
-				warning(msg)
+				if (overwriteMode == "error") {
+					stop(msg)
+				} else if (overwriteMode == "warn") {
+					warning(msg)
+				}
 			}
-			A_values[from, to] <- 0
-			A_labels[from, to] <- as.character(NA)
-			A_free[from, to] <- FALSE
+			if (overwriteMode != "allow") {
+				A_values[from, to] <- 0
+				A_labels[from, to] <- as.character(NA)
+				A_free[from, to] <- FALSE
+			}
 		} else {
 			stop(paste("Unknown arrow type", arrows,
 				   "with source", omxQuotes(from),
