@@ -64,6 +64,7 @@ man/imxExtractReferences.Rd
 man/imxExtractSlot.Rd
 man/imxFlattenModel.Rd
 man/imxFreezeModel.Rd
+man/imxGaussianConditional.Rd
 man/imxGenerateLabels.Rd
 man/imxGenerateNamespace.Rd
 man/imxGenericModelBuilder.Rd
@@ -98,7 +99,11 @@ man/imxPenaltyTypes.Rd
 man/imxPPML.Rd
 man/imxPPML.Test.Battery.Rd
 man/imxPPML.Test.Test.Rd
+man/imxPredictRAMCheckData.Rd
+man/imxPredictRAMOrder.Rd
+man/imxPredictRAM.Rd
 man/imxPreprocessModel.Rd
+man/imxRAMImpliedMoments.Rd
 man/imxReplaceMethod.Rd
 man/imxReplaceModels.Rd
 man/imxReplaceSlot.Rd
@@ -215,3 +220,4 @@ man/omxNameAnonymousParameters.Rd
 man/omxQuotes.Rd
 man/omxRAMtoML.Rd
 man/OpenMx.Rd
+man/predict.MxModel.Rd
