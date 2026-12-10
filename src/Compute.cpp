@@ -3809,6 +3809,21 @@ void ComputeStandardError::computeImpl(FitContext *fc)
 	if (fc->fitUnits == FIT_UNITS_UNINITIALIZED) return;
 	int numFree = fc->getNumFree();
 	if (fc->fitUnits == FIT_UNITS_MINUS2LL) {
+		if (fitMat && fitMat->fitFunction && fc->constraintJacobian.rows()) {
+			bool hasData = false;
+			fitMat->fitFunction->traverse([&hasData](omxMatrix *mm) {
+				omxFitFunction *ff = mm->fitFunction;
+				if (ff && ff->expectation && ff->expectation->data && ff->expectation->data->numObs > 0) hasData = true;
+			});
+			if (!hasData) {
+				Rf_warning("constraint-adjusted standard errors could not be calculated because the model has no data");
+				fc->stderrs.resize(numFree);
+				fc->stderrs.setConstant(NA_REAL);
+				fc->vcov.resize(numFree, numFree);
+				fc->vcov.setConstant(NA_REAL);
+				return;
+			}
+		}
 		if (!fc->vcov.size()) {
 			fc->vcov.resize(numFree, numFree);
 			const double Scale = fabs(Global->llScale);
