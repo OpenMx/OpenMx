@@ -88,8 +88,8 @@ int InvertSymmetricPosDef(ThinMatrix mat, char uplo)
 {
 	Eigen::Map<Eigen::MatrixXd> Emat(mat.t, mat.rows, mat.cols);
 	if (uplo == 'L') {
-		SimpCholesky< Eigen::Ref<Eigen::MatrixXd>, Eigen::Lower > sc(Emat);
-		if (sc.info() != Eigen::Success || !sc.isPositive()) {
+		SimpCholesky< Eigen::MatrixXd, Eigen::Lower > sc(Emat);
+		if (sc.info() != Eigen::Success || !(sc.vectorD().array() > 0.0).all()) {
 			return -1;
 		} else {
 			sc.refreshInverse();
@@ -97,8 +97,8 @@ int InvertSymmetricPosDef(ThinMatrix mat, char uplo)
 			return 0;
 		}
 	} else if (uplo == 'U') {
-		SimpCholesky< Eigen::Ref<Eigen::MatrixXd>, Eigen::Upper > sc(Emat);
-		if (sc.info() != Eigen::Success || !sc.isPositive()) {
+		SimpCholesky< Eigen::MatrixXd, Eigen::Upper > sc(Emat);
+		if (sc.info() != Eigen::Success || !(sc.vectorD().array() > 0.0).all()) {
 			return -1;
 		} else {
 			sc.refreshInverse();
