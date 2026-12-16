@@ -38,6 +38,7 @@
 #include <RcppEigenWrap.h>
 #include "CovEntrywisePar.h"
 #include "Compute.h"
+#include <Eigen/LU>
 #include "EnableWarnings.h"
 
 static double clamp(double v, double lo, double hi) { // replace with std::clamp C++-17
@@ -3243,6 +3244,19 @@ void omxData::u_prepObsStats(omxState *state, const std::vector<const char *> &d
 	estimateObservedStats();
 }
 
+static bool isCorScaledRankDeficient(const Eigen::Ref<const Eigen::MatrixXd> &mat)
+{
+	if (mat.rows() == 0) return false;
+	const Eigen::VectorXd diag = mat.diagonal();
+	if (!(diag.array() > 0.0).all() || !diag.array().isFinite().all()) return true;
+	Eigen::DiagonalMatrix<double, Eigen::Dynamic> isd((1.0 / diag.array().sqrt()).matrix());
+	Eigen::MatrixXd corMat = isd * mat * isd;
+	corMat = 0.5 * (corMat + corMat.transpose());
+	Eigen::FullPivLU<Eigen::MatrixXd> lu(corMat);
+	lu.setThreshold(1e-10);
+	return lu.rank() < corMat.rows();
+}
+
 void omxData::estimateObservedStats()
 {
 	auto &o1 = *oss;
@@ -3329,7 +3343,7 @@ void omxData::estimateObservedStats()
 	}
 	//mxPrintMat("A11", A11); // good
 
-	if (InvertSymmetricPosDef(A11, 'L')) {
+	if (isCorScaledRankDeficient(A11) || InvertSymmetricPosDef(A11, 'L')) {
 		MoorePenroseInverseSq(A11);
 	}
 
@@ -3384,8 +3398,9 @@ void omxData::estimateObservedStats()
 			EigenMatrixAdaptor uw(o1.useWeight);
       uw.derived() = Eac;
 
-      if (InvertSymmetricPosDef(uw, 'L')) {
-        if (InvertSymmetricIndef(uw, 'L')) {
+      bool uwRankDeficient = isCorScaledRankDeficient(Eac);
+      if (uwRankDeficient || InvertSymmetricPosDef(uw, 'L')) {
+        if (uwRankDeficient || InvertSymmetricIndef(uw, 'L')) {
           std::ostringstream temp;
           Eigen::DiagonalMatrix<double, Eigen::Dynamic>
             isd((1.0 / INNER.diagonal().array().sqrt()).matrix());
